@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Ice Cream Date?</title>
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<style>
+body{
+  margin:0;
+  font-family:"Trebuchet MS", sans-serif;
+  background: linear-gradient(135deg,#cfe8ff,#e6f2ff,#dff7ff);
+  overflow:hidden;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+}
+
+.card{
+  width:90%;
+  max-width:650px;
+  background:rgba(255,255,255,0.35);
+  backdrop-filter: blur(20px);
+  border-radius:30px;
+  padding:40px;
+  text-align:center;
+  position:relative;
+  overflow:hidden;
+}
+
+h1{ color:#ff4f9a; }
+
+button{
+  margin:10px;
+  padding:12px 22px;
+  border:none;
+  border-radius:15px;
+  cursor:pointer;
+  font-size:1rem;
+  transition:0.2s;
+}
+
+button:hover{
+  transform:scale(1.05);
+}
+
+.yes{background:#ff6fae;color:white;}
+.no{background:white;color:#ff4f9a; position:absolute;}
+
+.screen{display:none;}
+.active{display:block;}
+
+img{
+  width:260px;
+  border-radius:20px;
+  margin-top:15px;
+  box-shadow:0 8px 20px rgba(0,0,0,0.15);
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+
+<!-- INTRO -->
+<div id="s1" class="screen active">
+  <h1>hey there cutie 😍💖</h1>
+  <button class="yes" onclick="go()">continue ✨</button>
+</div>
+
+<!-- QUESTION -->
+<div id="s2" class="screen">
+  <h1>will you take Sravya out for ice cream? 🍦💖</h1>
+
+  <button class="yes" onclick="choose('yes')">YES 😍🍦</button>
+  <button class="no" id="noBtn">no 🙃</button>
+</div>
+
+<!-- TRY AGAIN -->
+<div id="s3" class="screen">
+  <h1>are you sure? 😭👉👈</h1>
+  <p>that was the wrong answer 💔 try again 😤</p>
+
+  <button class="yes" onclick="retry()">okay fine 😌💖</button>
+</div>
+
+<!-- FINAL -->
+<div id="final" class="screen">
+  <h1>yayyyyy let's gooooo 🎉🍦💖</h1>
+
+  <!-- YOUR IMAGE HERE -->
+  <img src="sravya.jpeg" alt="cute memory">
+</div>
+
+</div>
+
+<script>
+
+function go(){
+  change("s2");
+  requestNotifPermission();
+}
+
+function change(id){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+}
+
+/* ---------------- NO BUTTON ---------------- */
+
+const noTexts = [
+  "no 🙃",
+  "are you sure? 🤨",
+  "think again 😤",
+  "wrong choice 😭",
+  "try harder 😈",
+  "you can't escape 😏"
+];
+
+let noIndex = 0;
+const noBtn = document.getElementById("noBtn");
+
+function moveNoButton(){
+  const x = Math.random() * 400;
+  const y = Math.random() * 250;
+
+  noBtn.style.left = x + "px";
+  noBtn.style.top = y + "px";
+
+  noBtn.textContent = noTexts[noIndex % noTexts.length];
+  noIndex++;
+}
+
+noBtn.addEventListener("mouseover", moveNoButton);
+noBtn.addEventListener("touchstart", moveNoButton);
+
+noBtn.addEventListener("click", (e) => {
+  e.preventDefault();
+  logChoice("no");
+  change("s3");
+});
+
+/* ---------------- CONFETTI ---------------- */
+
+function burst(){
+  confetti({
+    particleCount: 250,
+    spread: 120,
+    origin: { y: 0.6 }
+  });
+
+  setTimeout(() => {
+    confetti({
+      particleCount: 150,
+      spread: 160
+    });
+  }, 300);
+}
+
+/* ---------------- YES ---------------- */
+
+function choose(ans){
+  logChoice(ans);
+  change("final");
+  burst();
+  sendNotification();
+}
+
+function retry(){
+  change("s2");
+}
+
+/* ---------------- TRACKING ---------------- */
+
+function logChoice(choice){
+  console.log("He chose:", choice);
+}
+
+/* ---------------- PHONE NOTIFICATION ---------------- */
+
+function requestNotifPermission(){
+  if ("Notification" in window && Notification.permission === "default") {
+    Notification.requestPermission();
+  }
+}
+
+function sendNotification(){
+  if ("Notification" in window && Notification.permission === "granted") {
+    new Notification("Ice Cream Date 🍦💖", {
+      body: "He said YES 🎉🥹",
+    });
+  }
+}
+
+</script>
+
+</body>
+</html>
